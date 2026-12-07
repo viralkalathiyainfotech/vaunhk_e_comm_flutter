@@ -1,0 +1,16 @@
+import 'package:get/get.dart';
+import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/user_repository.dart';
+import '../controllers/account_controller.dart';
+
+class AccountBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AccountController>(
+      () => AccountController(
+        Get.find<UserRepository>(),
+        Get.find<AuthRepository>(),
+      ),
+    );
+  }
+}
