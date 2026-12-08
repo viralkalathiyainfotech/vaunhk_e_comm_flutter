@@ -22,6 +22,7 @@ class CustomButton extends StatelessWidget {
     this.leadingIconAsset,
     this.trailingIconAsset,
     this.borderRadius,
+    this.labelColor,
   });
 
   final String label;
@@ -33,6 +34,7 @@ class CustomButton extends StatelessWidget {
   final String? leadingIconAsset;
   final String? trailingIconAsset;
   final BorderRadius? borderRadius;
+  final Color? labelColor;
 
   double get _height {
     switch (size) {

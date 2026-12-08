@@ -14,9 +14,9 @@ import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_icon.dart';
 import '../../../shared/widgets/custom_image.dart';
 import '../../../shared/widgets/custom_states.dart';
-import '../../../shared/widgets/custom_text_field.dart';
 import '../../home/controllers/home_controller.dart';
 import '../controllers/cart_controller.dart';
+import '../widgets/discount_code_section.dart';
 
 /// Cart Page matching Figma `4208:9148` & Empty Cart (`steps/105/media_0.png`) pixel-for-pixel.
 class CartView extends GetView<CartController> {
@@ -41,11 +41,12 @@ class CartView extends GetView<CartController> {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ListView.separated(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: items.length,
@@ -217,8 +218,21 @@ class CartView extends GetView<CartController> {
                     );
                   },
                 ),
-                const SizedBox(height: 22),
-                Row(
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: AppColors.bgCanvas,
+                    border: Border(
+                      top: BorderSide(color: AppColors.borderSubtle),
+                    ),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
@@ -239,14 +253,7 @@ class CartView extends GetView<CartController> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Discount code',
-                  style: AppTextStyles.paragraphSmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _buildDiscountBox(),
+                DiscountCodeSection(controller: controller),
                 const SizedBox(height: 18),
                 const Divider(height: 1),
                 const SizedBox(height: 16),
@@ -328,12 +335,15 @@ class CartView extends GetView<CartController> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Center(
-                  child: Text(
-                    'Review your final total before payment.',
-                    style: AppTextStyles.paragraphMicro.copyWith(
-                      color: AppColors.textMuted,
+                    Center(
+                      child: Text(
+                        'Review your final total before payment.',
+                        style: AppTextStyles.paragraphMicro.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
                     ),
+                    ],
                   ),
                 ),
               ],
@@ -365,69 +375,6 @@ class CartView extends GetView<CartController> {
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildDiscountBox() {
-    final applied = controller.appliedPromo.value;
-    final err = controller.promoError.value;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: CustomTextField(
-                hintText: 'ENTER CODE',
-                controller: controller.promoTextController,
-                errorText: err.isEmpty ? null : err,
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 108,
-              child: CustomButton(
-                label: applied != null ? 'REMOVE' : 'APPLY',
-                variant: CustomButtonVariant.outline,
-                onPressed: applied != null
-                    ? controller.removePromoCode
-                    : controller.applyPromoCode,
-              ),
-            ),
-          ],
-        ),
-        if (applied != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.brandSurface,
-              borderRadius: AppRadius.chip,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    '${applied.code} · ${applied.description}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.paragraphMicroBold.copyWith(
-                      color: AppColors.brandPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: controller.removePromoCode,
-                  child: const CustomIcon(AppIcons.closeMuted, size: 14),
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }

@@ -25,6 +25,7 @@ class CartController extends GetxController {
   final RxList<CartItemModel> items = <CartItemModel>[].obs;
   final Rx<PromoCodeModel?> appliedPromo = Rx<PromoCodeModel?>(null);
   final RxString promoError = ''.obs;
+  final RxBool hasPromoInput = false.obs;
   final TextEditingController promoTextController = TextEditingController();
 
   final RxList<AddressModel> addresses = <AddressModel>[].obs;
@@ -40,6 +41,9 @@ class CartController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    promoTextController.addListener(() {
+      hasPromoInput.value = promoTextController.text.trim().isNotEmpty;
+    });
     loadState();
   }
 
@@ -169,14 +173,23 @@ class CartController extends GetxController {
     selectedAddress.value = address;
   }
 
-  void addNewAddress(AddressModel newAddress) {
+  void addNewAddress(AddressModel newAddress, {String? editingId}) {
     final next = List<AddressModel>.from(addresses);
     if (newAddress.isDefault) {
       for (var i = 0; i < next.length; i++) {
         next[i] = next[i].copyWith(isDefault: false);
       }
     }
-    next.insert(0, newAddress);
+    if (editingId != null) {
+      final idx = next.indexWhere((a) => a.id == editingId);
+      if (idx != -1) {
+        next[idx] = newAddress;
+      } else {
+        next.insert(0, newAddress);
+      }
+    } else {
+      next.insert(0, newAddress);
+    }
     addresses.assignAll(next);
     selectedAddress.value = newAddress;
     _userRepository.saveAddresses(next);

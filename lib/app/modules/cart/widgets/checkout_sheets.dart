@@ -10,108 +10,284 @@ import '../../../routes/app_routes.dart';
 import '../../../shared/widgets/custom_bottom_sheet.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_controls.dart';
+import '../../../shared/widgets/custom_icon.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../controllers/cart_controller.dart';
 
-/// Shipping Address selection bottom sheet (`4207:103386`) & Add New Card sheet (`4481:46205`).
+/// Shipping Address selection bottom sheet (`4207:103567`) & Add New Card sheet (`4481:46205`).
 abstract final class CheckoutSheets {
   static void showShippingAddressSelector(CartController controller) {
-    CustomBottomSheet.show<void>(
-      title: 'Shipping Address',
-      subtitle: 'Select delivery destination or register a new address',
-      bottomAction: CustomButton(
-        label: 'ADD NEW SHIPPING ADDRESS',
-        variant: CustomButtonVariant.outline,
-        leadingIconAsset: AppIcons.plusBrand,
-        onPressed: () {
-          Get.back<void>();
-          Get.toNamed<void>(Routes.addAddress, arguments: {'fromCheckout': true});
-        },
-      ),
-      child: Obx(() {
-        final list = controller.addresses;
-        final current = controller.selectedAddress.value;
-        return Column(
-          children: list.map((addr) {
-            final isSelected = current?.id == addr.id;
-            return InkWell(
-              onTap: () {
-                controller.selectAddress(addr);
-                Get.back<void>();
-              },
+    var pendingId = controller.selectedAddress.value?.id ??
+        (controller.addresses.isNotEmpty ? controller.addresses.first.id : '');
+
+    Get.bottomSheet<void>(
+      StatefulBuilder(
+        builder: (context, setState) {
+          final maxH = MediaQuery.sizeOf(context).height * 0.85;
+          return Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 640, maxHeight: maxH),
               child: Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.brandSurface
-                      : Theme.of(Get.context!).colorScheme.surface,
-                  borderRadius: AppRadius.card,
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.brandPrimary
-                        : AppColors.borderSubtle,
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: AppColors.bgSurface,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Shipping Address',
+                                style: AppTextStyles.displayH4.copyWith(
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            InkWell(
+                              onTap: () => Get.back<void>(),
+                              borderRadius: BorderRadius.circular(18),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: CustomIcon(
+                                  AppIcons.closeX,
+                                  size: 22,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Select a saved address or add a new one for this order.',
+                          style: AppTextStyles.paragraphSmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: Obx(() {
+                              final list = controller.addresses;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ...list.map((addr) {
+                                    final isSelected = pendingId == addr.id;
+                                    return Container(
+                                      margin: const EdgeInsets.only(bottom: 16),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.bgCanvas,
+                                        borderRadius: AppRadius.productImage,
+                                        border: isSelected
+                                            ? Border.all(
+                                                color: AppColors.brandPrimary,
+                                              )
+                                            : null,
+                                      ),
+                                      child: InkWell(
+                                        borderRadius: AppRadius.productImage,
+                                        onTap: () => setState(
+                                          () => pendingId = addr.id,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Container(
+                                                    width: 20,
+                                                    height: 20,
+                                                    padding:
+                                                        const EdgeInsets.all(2),
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                        color: AppColors
+                                                            .brandPrimary,
+                                                      ),
+                                                    ),
+                                                    child: isSelected
+                                                        ? Container(
+                                                            decoration:
+                                                                const BoxDecoration(
+                                                              color: AppColors
+                                                                  .brandPrimary,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                          )
+                                                        : null,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Expanded(
+                                                    child: Text(
+                                                      '${addr.recipientName} (${addr.label})',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: AppTextStyles
+                                                          .paragraphDefaultBold
+                                                          .copyWith(
+                                                        color: isSelected
+                                                            ? AppColors
+                                                                .textPrimary
+                                                            : AppColors
+                                                                .textSecondary,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  InkWell(
+                                                    onTap: () {
+                                                      Get.back<void>();
+                                                      Get.toNamed<void>(
+                                                        Routes.addAddress,
+                                                        arguments: {
+                                                          'address': addr,
+                                                          'fromCheckout': true,
+                                                        },
+                                                      );
+                                                    },
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          'EDIT',
+                                                          style: AppTextStyles
+                                                              .uiButtonLg
+                                                              .copyWith(
+                                                            fontSize: 15,
+                                                            color: AppColors
+                                                                .textPrimary,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 4),
+                                                        const CustomIcon(
+                                                          AppIcons.editPen,
+                                                          size: 18,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 12),
+                                              Text(
+                                                addr.streetLine1,
+                                                style: AppTextStyles
+                                                    .paragraphDefault
+                                                    .copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                              Text(
+                                                addr.postalCode,
+                                                style: AppTextStyles
+                                                    .paragraphDefault
+                                                    .copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${addr.city}, ${addr.country}',
+                                                style: AppTextStyles
+                                                    .paragraphDefault
+                                                    .copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                  InkWell(
+                                    borderRadius: AppRadius.productImage,
+                                    onTap: () {
+                                      Get.back<void>();
+                                      Get.toNamed<void>(
+                                        Routes.addAddress,
+                                        arguments: {'fromCheckout': true},
+                                      );
+                                    },
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.bgCanvas,
+                                        borderRadius: AppRadius.productImage,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const CustomIcon(
+                                            AppIcons.plusBrand,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Flexible(
+                                            child: Text(
+                                              'Add new shipping address',
+                                              style: AppTextStyles
+                                                  .paragraphDefaultBold
+                                                  .copyWith(
+                                                color: AppColors.brandPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }),
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        CustomButton(
+                          label: 'SAVE CHANGES',
+                          variant: CustomButtonVariant.primary,
+                          onPressed: () {
+                            final match = controller.addresses.firstWhereOrNull(
+                              (a) => a.id == pendingId,
+                            );
+                            if (match != null) {
+                              controller.selectAddress(match);
+                            }
+                            Get.back<void>();
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomRadioButton<String>(
-                      value: addr.id,
-                      groupValue: current?.id,
-                      onChanged: (_) {
-                        controller.selectAddress(addr);
-                        Get.back<void>();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                addr.recipientName,
-                                style: AppTextStyles.paragraphSmallBold,
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                color: AppColors.bgElevated,
-                                child: Text(
-                                  addr.label.toUpperCase(),
-                                  style: AppTextStyles.paragraphMicro.copyWith(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            addr.singleLineAddress,
-                            style: AppTextStyles.paragraphMicro,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            addr.phoneNumber,
-                            style: AppTextStyles.paragraphMicro,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
               ),
-            );
-          }).toList(),
-        );
-      }),
+            ),
+          );
+        },
+      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: AppColors.overlayScrim,
     );
   }
 

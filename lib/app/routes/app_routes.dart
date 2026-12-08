@@ -15,6 +15,10 @@ abstract final class Routes {
   static const String filter = '/filter';
   static const String productDetail = '/product-detail';
   static const String productGallery = '/product-gallery';
+  static const String productDescription = '/product-description';
+  static const String productSizeGuide = '/product-size-guide';
+  static const String productShipping = '/product-shipping';
+  static const String productCare = '/product-care';
   static const String wishlist = '/wishlist';
 
   static const String orderSummary = '/order-summary';

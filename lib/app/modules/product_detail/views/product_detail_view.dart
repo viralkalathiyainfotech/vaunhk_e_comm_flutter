@@ -19,7 +19,6 @@ import '../../cart/controllers/cart_controller.dart';
 import '../../home/controllers/home_controller.dart';
 import '../../main_shell/controllers/main_shell_controller.dart';
 import '../controllers/product_detail_controller.dart';
-import '../widgets/product_sheets.dart';
 
 /// Product Detail Page matching Figma `4037:9883` pixel-for-pixel.
 class ProductDetailView extends GetView<ProductDetailController> {
@@ -248,19 +247,30 @@ class ProductDetailView extends GetView<ProductDetailController> {
                       const Divider(height: 1),
                       _infoRow(
                         label: 'Description',
-                        onTap: () => ProductDetailSheets.showDescription(item),
+                        onTap: () => Get.toNamed<void>(
+                          Routes.productDescription,
+                          arguments: item,
+                        ),
                       ),
                       _infoRow(
                         label: 'Size guide',
-                        onTap: ProductDetailSheets.showSizeGuide,
+                        onTap: () => Get.toNamed<void>(
+                          Routes.productSizeGuide,
+                          arguments: controller.selectedSize.value,
+                        ),
                       ),
                       _infoRow(
                         label: 'Shipping & Delivery',
-                        onTap: ProductDetailSheets.showShippingDelivery,
+                        onTap: () => Get.toNamed<void>(
+                          Routes.productShipping,
+                        ),
                       ),
                       _infoRow(
                         label: 'Product Care and Composition',
-                        onTap: () => ProductDetailSheets.showProductCare(item),
+                        onTap: () => Get.toNamed<void>(
+                          Routes.productCare,
+                          arguments: item,
+                        ),
                       ),
                     ],
                   ),

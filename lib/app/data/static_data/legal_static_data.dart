@@ -91,13 +91,13 @@ abstract final class LegalStaticData {
     ),
   ];
 
-  /// Exact 6-column size conversion matrix matching Figma `Product Detail Page ~ Size guide`.
+  /// Exact 6-column size conversion matrix matching Figma `Product Detail Page ~ Size guide` (`4154:13870`).
   static const List<Map<String, String>> sizeGuideRows = [
-    {'IT': '44', 'INT': 'XS', 'US': '34', 'UK': '34', 'FR': '44', 'DE': '44'},
-    {'IT': '46', 'INT': 'S', 'US': '36', 'UK': '36', 'FR': '46', 'DE': '46'},
-    {'IT': '48', 'INT': 'M', 'US': '38', 'UK': '38', 'FR': '48', 'DE': '48'},
-    {'IT': '50', 'INT': 'L', 'US': '40', 'UK': '40', 'FR': '50', 'DE': '50'},
-    {'IT': '52', 'INT': 'XL', 'US': '42', 'UK': '42', 'FR': '52', 'DE': '52'},
-    {'IT': '54', 'INT': 'XXL', 'US': '44', 'UK': '44', 'FR': '54', 'DE': '54'},
+    {'IT': '38', 'INT': 'XS', 'US': '2', 'UK': '6', 'FR': '34', 'DE': '32'},
+    {'IT': '40', 'INT': 'S', 'US': '4', 'UK': '8', 'FR': '36', 'DE': '34'},
+    {'IT': '42', 'INT': 'M', 'US': '6', 'UK': '10', 'FR': '38', 'DE': '36'},
+    {'IT': '44', 'INT': 'L', 'US': '8', 'UK': '12', 'FR': '40', 'DE': '38'},
+    {'IT': '46', 'INT': 'XL', 'US': '10', 'UK': '14', 'FR': '42', 'DE': '40'},
+    {'IT': '48', 'INT': '2XL', 'US': '12', 'UK': '16', 'FR': '44', 'DE': '42'},
   ];
 }

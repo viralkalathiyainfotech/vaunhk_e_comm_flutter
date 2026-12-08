@@ -11,9 +11,9 @@ import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_icon.dart';
 import '../../../shared/widgets/custom_image.dart';
-import '../../../shared/widgets/custom_text_field.dart';
 import '../controllers/cart_controller.dart';
 import '../widgets/checkout_sheets.dart';
+import '../widgets/discount_code_section.dart';
 
 /// Order Summary screen matching Figma `4207:102984` (`steps/106/media_0.png`) pixel-for-pixel.
 class OrderSummaryView extends GetView<CartController> {
@@ -29,14 +29,17 @@ class OrderSummaryView extends GetView<CartController> {
         child: Obx(() {
           final addr = controller.selectedAddress.value;
           final items = controller.items;
-          final applied = controller.appliedPromo.value;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                   children: [
                     Expanded(
                       child: Text(
@@ -138,8 +141,22 @@ class OrderSummaryView extends GetView<CartController> {
                   },
                 ),
                 const Divider(height: 1),
-                const SizedBox(height: 20),
-                Row(
+                    ],
+                  ),
+                ),
+                Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: AppColors.bgCanvas,
+                    border: Border(
+                      top: BorderSide(color: AppColors.borderSubtle),
+                    ),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
@@ -158,51 +175,7 @@ class OrderSummaryView extends GetView<CartController> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Discount code',
-                  style: AppTextStyles.paragraphSmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        hintText: 'ENTER CODE',
-                        controller: controller.promoTextController,
-                        errorText: controller.promoError.value.isEmpty
-                            ? null
-                            : controller.promoError.value,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 112,
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadius.button,
-                          ),
-                          side: const BorderSide(color: AppColors.borderSubtle),
-                        ),
-                        onPressed: applied != null
-                            ? controller.removePromoCode
-                            : controller.applyPromoCode,
-                        child: Text(
-                          applied != null ? 'REMOVE' : 'APPLY',
-                          style: AppTextStyles.uiButtonSm.copyWith(
-                            color: applied != null
-                                ? AppColors.stateError
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                DiscountCodeSection(controller: controller),
                 const SizedBox(height: 18),
                 const Divider(height: 1),
                 const SizedBox(height: 16),
@@ -233,15 +206,21 @@ class OrderSummaryView extends GetView<CartController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Total',
-                      style: AppTextStyles.paragraphDefaultBold
-                          .copyWith(color: onSurface),
+                    Flexible(
+                      child: Text(
+                        'Total',
+                        style: AppTextStyles.paragraphDefaultBold
+                            .copyWith(color: onSurface),
+                      ),
                     ),
-                    Text(
-                      CurrencyFormatter.formatCad(controller.totalCad),
-                      style: AppTextStyles.paragraphDefaultBold
-                          .copyWith(color: onSurface),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        CurrencyFormatter.formatCad(controller.totalCad),
+                        textAlign: TextAlign.end,
+                        style: AppTextStyles.paragraphDefaultBold
+                            .copyWith(color: onSurface),
+                      ),
                     ),
                   ],
                 ),
@@ -265,12 +244,15 @@ class OrderSummaryView extends GetView<CartController> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Center(
-                  child: Text(
-                    'Review your final total before payment.',
-                    style: AppTextStyles.paragraphMicro.copyWith(
-                      color: AppColors.textMuted,
+                    Center(
+                      child: Text(
+                        'Review your final total before payment.',
+                        style: AppTextStyles.paragraphMicro.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
                     ),
+                    ],
                   ),
                 ),
               ],
@@ -290,18 +272,24 @@ class OrderSummaryView extends GetView<CartController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: isBold
-              ? AppTextStyles.paragraphDefaultBold
-              : AppTextStyles.paragraphSmall,
+        Flexible(
+          child: Text(
+            label,
+            style: isBold
+                ? AppTextStyles.paragraphDefaultBold
+                : AppTextStyles.paragraphSmall,
+          ),
         ),
-        Text(
-          value,
-          style: (isBold
-                  ? AppTextStyles.paragraphDefaultBold
-                  : AppTextStyles.paragraphSmallMedium)
-              .copyWith(color: valueColor ?? AppColors.textPrimary),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: (isBold
+                    ? AppTextStyles.paragraphDefaultBold
+                    : AppTextStyles.paragraphSmallMedium)
+                .copyWith(color: valueColor ?? AppColors.textPrimary),
+          ),
         ),
       ],
     );

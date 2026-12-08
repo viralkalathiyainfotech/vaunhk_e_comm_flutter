@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:vaunhk_e_comm_flutter/app/core/constants/app_colors.dart';
 import 'package:vaunhk_e_comm_flutter/app/core/localization/app_translations.dart';
 import 'package:vaunhk_e_comm_flutter/app/core/theme/app_theme.dart';
 import 'package:vaunhk_e_comm_flutter/app/modules/cart/controllers/cart_controller.dart';
@@ -221,5 +222,243 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SORT BY'), findsOneWidget);
+  });
+
+  testWidgets('Product Gallery renders studio layout with arrows and thumbnails on 392px mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.productGallery,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PageView), findsOneWidget);
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+  });
+
+  testWidgets('Sort By bottom sheet opens with Short By header and uppercase options', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.catalog,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('SORT BY'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Short By'), findsOneWidget);
+    expect(find.text('FEATURED'), findsOneWidget);
+    expect(find.text('BEST SELLING'), findsOneWidget);
+    expect(find.text('DATE, NEW TO OLD'), findsOneWidget);
+
+    await tester.tap(find.text('BEST SELLING'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Short By'), findsNothing);
+  });
+
+  testWidgets('Description screen opens from Product Detail cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.productDescription,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Description'), findsOneWidget);
+    expect(find.textContaining('Product code'), findsOneWidget);
+  });
+
+  testWidgets('Size guide screen renders conversion chart and highlight row cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.productSizeGuide,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Size guide'), findsOneWidget);
+    expect(find.text('IT'), findsOneWidget);
+    expect(find.text('INT'), findsOneWidget);
+    expect(find.text('2XL'), findsOneWidget);
+    expect(
+      find.text('REGULAR FIT: WE RECOMMEND TAKING YOUR USUAL SIZE.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Shipping & Delivery screen renders sections and Returns link cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.productShipping,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Shipping & Delivery'), findsOneWidget);
+    expect(find.text('Standard shipping'), findsOneWidget);
+    expect(find.text('In-store pickup'), findsOneWidget);
+    expect(find.text('Returns'), findsOneWidget);
+  });
+
+  testWidgets('Product Care and Composition screen renders care guidelines cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.productCare,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Product Care and Composition'), findsOneWidget);
+    expect(find.text('DO NOT WASH'), findsOneWidget);
+    expect(find.text('DO NOT BLEACH'), findsOneWidget);
+    expect(find.textContaining('FABRIC:'), findsOneWidget);
+  });
+
+  testWidgets('Discount APPLY text uses Figma muted color when empty and updates cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.orderSummary,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final applyWidget = tester.widget<Text>(find.text('APPLY'));
+    expect(applyWidget.style?.color, AppColors.textMuted);
+
+    await tester.enterText(find.byType(TextField).first, 'FLAT150');
+    await tester.pumpAndSettle();
+
+    final activeApply = tester.widget<Text>(find.text('APPLY'));
+    expect(activeApply.style?.color, AppColors.brandPrimary);
+  });
+
+  testWidgets('Shipping Address bottom sheet renders Figma cards, EDIT, and SAVE CHANGES', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.orderSummary,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('CHANGE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Shipping Address'), findsOneWidget);
+    expect(
+      find.text('Select a saved address or add a new one for this order.'),
+      findsOneWidget,
+    );
+    expect(find.text('EDIT'), findsWidgets);
+    expect(find.text('Add new shipping address'), findsOneWidget);
+    expect(find.text('SAVE CHANGES'), findsOneWidget);
+  });
+
+  testWidgets('Add new shipping address screen renders all 7 Figma fields cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.addAddress,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add new shipping address'), findsOneWidget);
+    expect(find.text('First Name'), findsOneWidget);
+    expect(find.text('Last Name'), findsOneWidget);
+    expect(find.text('Street address'), findsOneWidget);
+    expect(find.text('Apartment, suite, etc.'), findsOneWidget);
+    expect(find.text('Postal Code'), findsOneWidget);
+    expect(find.text('City'), findsOneWidget);
+    expect(find.text('Country / region'), findsOneWidget);
+    expect(find.text('CANCEL'), findsOneWidget);
+    expect(find.text('SAVE ADDRESS'), findsOneWidget);
+  });
+
+  testWidgets('Checkout renders all Figma sections cleanly on 392px mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.checkout,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('Delivery Address'), findsOneWidget);
+    expect(find.text('Order summary'), findsOneWidget);
+    expect(find.text('Payment Method'), findsOneWidget);
+    expect(find.text('Add Card'), findsOneWidget);
+    expect(find.text('Ready to place your order?'), findsOneWidget);
+    expect(find.textContaining('PLACE ORDER'), findsOneWidget);
   });
 }

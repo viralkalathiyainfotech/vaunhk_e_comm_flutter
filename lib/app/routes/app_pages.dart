@@ -35,8 +35,12 @@ import '../modules/orders/views/track_order_view.dart';
 import '../modules/payments/bindings/payments_binding.dart';
 import '../modules/payments/views/payments_view.dart';
 import '../modules/product_detail/bindings/product_detail_binding.dart';
+import '../modules/product_detail/views/product_care_view.dart';
+import '../modules/product_detail/views/product_description_view.dart';
 import '../modules/product_detail/views/product_detail_view.dart';
 import '../modules/product_detail/views/product_gallery_view.dart';
+import '../modules/product_detail/views/product_shipping_view.dart';
+import '../modules/product_detail/views/product_size_guide_view.dart';
 import '../modules/settings/bindings/settings_binding.dart';
 import '../modules/settings/views/faq_view.dart';
 import '../modules/settings/views/legal_view.dart';
@@ -144,6 +148,22 @@ abstract final class AppPages {
     GetPage(
       name: Routes.productGallery,
       page: () => const ProductGalleryView(),
+    ),
+    GetPage(
+      name: Routes.productDescription,
+      page: () => const ProductDescriptionView(),
+    ),
+    GetPage(
+      name: Routes.productSizeGuide,
+      page: () => const ProductSizeGuideView(),
+    ),
+    GetPage(
+      name: Routes.productShipping,
+      page: () => const ProductShippingView(),
+    ),
+    GetPage(
+      name: Routes.productCare,
+      page: () => const ProductCareView(),
     ),
     GetPage(
       name: Routes.wishlist,

@@ -27,6 +27,7 @@ abstract final class AppIcons {
   static const String search = '$_base/57773.svg';
   static const String close = '$_base/d2816.svg';
   static const String closeMuted = '$_base/13971.svg';
+  static const String closeX = '$_base/b66e2.svg';
   static const String moreMenu = '$_base/34bd0.svg';
   static const String editPen = '$_base/c80e1.svg';
   static const String securityShield = '$_base/91db5.svg';
