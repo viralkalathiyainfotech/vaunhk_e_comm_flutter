@@ -6,11 +6,14 @@ import '../controllers/account_controller.dart';
 class AccountBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<AccountController>(
-      () => AccountController(
-        Get.find<UserRepository>(),
-        Get.find<AuthRepository>(),
-      ),
-    );
+    if (!Get.isRegistered<AccountController>()) {
+      Get.put<AccountController>(
+        AccountController(
+          Get.find<UserRepository>(),
+          Get.find<AuthRepository>(),
+        ),
+        permanent: true,
+      );
+    }
   }
 }

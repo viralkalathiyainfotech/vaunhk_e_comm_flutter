@@ -6,7 +6,8 @@ import '../data/repositories/catalog_repository.dart';
 import '../data/repositories/order_repository.dart';
 import '../data/repositories/user_repository.dart';
 import '../modules/account/bindings/account_binding.dart';
-import '../modules/account/views/change_email_view.dart';
+import '../modules/account/controllers/account_controller.dart';
+import '../modules/account/views/camera_capture_view.dart';
 import '../modules/account/views/edit_account_view.dart';
 import '../modules/account/views/my_account_view.dart';
 import '../modules/addresses/bindings/addresses_binding.dart';
@@ -64,7 +65,8 @@ class InitialBinding extends Bindings {
       LocalDataProvider(),
       permanent: true,
     );
-    Get.put<AuthRepository>(AuthRepository(provider), permanent: true);
+    final authRepo =
+        Get.put<AuthRepository>(AuthRepository(provider), permanent: true);
     Get.put<CatalogRepository>(CatalogRepository(provider), permanent: true);
     final cartRepo =
         Get.put<CartRepository>(CartRepository(provider), permanent: true);
@@ -75,6 +77,10 @@ class InitialBinding extends Bindings {
 
     Get.put<CartController>(
       CartController(cartRepo, userRepo, orderRepo),
+      permanent: true,
+    );
+    Get.put<AccountController>(
+      AccountController(userRepo, authRepo),
       permanent: true,
     );
   }
@@ -197,8 +203,8 @@ abstract final class AppPages {
       binding: AccountBinding(),
     ),
     GetPage(
-      name: Routes.changeEmail,
-      page: () => const ChangeEmailView(),
+      name: Routes.cameraCapture,
+      page: () => const CameraCaptureView(),
       binding: AccountBinding(),
     ),
     GetPage(

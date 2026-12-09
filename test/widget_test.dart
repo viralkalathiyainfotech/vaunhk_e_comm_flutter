@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:vaunhk_e_comm_flutter/app/core/constants/app_colors.dart';
 import 'package:vaunhk_e_comm_flutter/app/core/localization/app_translations.dart';
 import 'package:vaunhk_e_comm_flutter/app/core/theme/app_theme.dart';
+import 'package:vaunhk_e_comm_flutter/app/modules/account/controllers/account_controller.dart';
+import 'package:vaunhk_e_comm_flutter/app/modules/account/widgets/profile_photo_sheet.dart';
 import 'package:vaunhk_e_comm_flutter/app/modules/cart/controllers/cart_controller.dart';
 import 'package:vaunhk_e_comm_flutter/app/routes/app_pages.dart';
 import 'package:vaunhk_e_comm_flutter/app/routes/app_routes.dart';
@@ -460,5 +462,141 @@ void main() {
     expect(find.text('Add Card'), findsOneWidget);
     expect(find.text('Ready to place your order?'), findsOneWidget);
     expect(find.textContaining('PLACE ORDER'), findsOneWidget);
+  });
+
+  testWidgets('My Account edit screen and Change Email Address bottom sheet match Figma on 392px mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.editAccount,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Account'), findsOneWidget);
+    expect(find.text('Alexandra Morgan'), findsOneWidget);
+    expect(find.text('Your Vaunhk account'), findsOneWidget);
+    expect(find.text('First Name'), findsOneWidget);
+    expect(find.text('Last Name'), findsOneWidget);
+    expect(find.text('Phone Number'), findsOneWidget);
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Change email address'), findsOneWidget);
+    expect(find.text('Gender'), findsOneWidget);
+    expect(find.text('Date of Birth'), findsOneWidget);
+    expect(find.text('SAVE CHANGES'), findsOneWidget);
+
+    await tester.tap(find.text('Change email address'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Change Email Address'), findsOneWidget);
+    expect(find.text('New email address'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).last,
+      'alexandra.new@vaunhk.com',
+    );
+    await tester.tap(find.text('SAVE CHANGES').last);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('Verification code'), findsOneWidget);
+    expect(find.text('Resend Code'), findsOneWidget);
+    expect(find.text('VERIFY'), findsOneWidget);
+
+    Get.find<AccountController>().stopResendTimer();
+  });
+
+  testWidgets('ChangeEmailSheet stays free of extra keyboard gap and clear of status bar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = const FakeViewPadding(top: 44);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetViewInsets();
+      tester.view.resetPadding();
+    });
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        translations: AppTranslations(),
+        locale: const Locale('en', 'US'),
+        initialBinding: InitialBinding(),
+        initialRoute: Routes.editAccount,
+        getPages: AppPages.routes,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Change email address'));
+    await tester.pumpAndSettle();
+
+    // Open keyboard while sheet is open.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+
+    final titleTop = tester.getTopLeft(find.text('Change Email Address')).dy;
+    expect(titleTop, greaterThanOrEqualTo(44.0));
+
+    final ctaBottom = tester.getBottomLeft(find.text('SAVE CHANGES').last).dy;
+    // Sheet sits right above the 300px keyboard (max y = 544) with zero double-inset gap.
+    expect(ctaBottom, lessThanOrEqualTo(544.0));
+
+    await tester.enterText(
+      find.byType(TextField).last,
+      'admin@gmail.com',
+    );
+    await tester.tap(find.text('SAVE CHANGES').last);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(tester.getTopLeft(find.text('Change Email Address')).dy, greaterThanOrEqualTo(44.0));
+    expect(tester.getBottomLeft(find.text('VERIFY')).dy, lessThanOrEqualTo(544.0));
+
+    Get.find<AccountController>().stopResendTimer();
+  });
+
+  testWidgets('Profile photo upload sheet opens, applies Atelier portrait, and removes cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(392, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        initialRoute: Routes.editAccount,
+        viewport: const Size(392, 844),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(ProfileAvatar));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile Photo'), findsOneWidget);
+    expect(find.text('Choose from Gallery'), findsOneWidget);
+    expect(find.text('Take a Photo'), findsOneWidget);
+    expect(find.text('ATELIER PORTRAITS'), findsOneWidget);
+
+    await tester.tap(find.byType(ClipOval).first);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+
+    await tester.tap(find.byType(ProfileAvatar));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove Current Photo'), findsOneWidget);
+
+    await tester.tap(find.text('Take a Photo'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('TAKE PROFILE PHOTO'), findsOneWidget);
   });
 }

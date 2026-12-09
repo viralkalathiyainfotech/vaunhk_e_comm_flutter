@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Signed-in VAUNHK member profile & notification preferences.
 class UserModel {
   const UserModel({
@@ -8,6 +10,10 @@ class UserModel {
     required this.phoneNumber,
     this.countryCode = '+1',
     this.location = 'Toronto, Canada',
+    this.gender = '',
+    this.dateOfBirth = '',
+    this.avatarAsset = '',
+    this.avatarBytes,
     this.memberSince = '2025',
     this.preferredCurrency = 'CAD (\$)',
     this.pushNotifications = true,
@@ -24,6 +30,10 @@ class UserModel {
   final String phoneNumber;
   final String countryCode;
   final String location;
+  final String gender;
+  final String dateOfBirth;
+  final String avatarAsset;
+  final Uint8List? avatarBytes;
   final String memberSince;
   final String preferredCurrency;
   final bool pushNotifications;
@@ -31,6 +41,8 @@ class UserModel {
   final bool editorialDrops;
   final bool biometricAuth;
   final bool darkMode;
+
+  bool get hasCustomAvatar => avatarBytes != null || avatarAsset.isNotEmpty;
 
   String get fullName => '$firstName $lastName'.trim();
 
@@ -47,6 +59,11 @@ class UserModel {
     String? phoneNumber,
     String? countryCode,
     String? location,
+    String? gender,
+    String? dateOfBirth,
+    String? avatarAsset,
+    Uint8List? avatarBytes,
+    bool clearAvatar = false,
     String? preferredCurrency,
     bool? pushNotifications,
     bool? orderUpdates,
@@ -62,6 +79,10 @@ class UserModel {
       phoneNumber: phoneNumber ?? this.phoneNumber,
       countryCode: countryCode ?? this.countryCode,
       location: location ?? this.location,
+      gender: gender ?? this.gender,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      avatarAsset: clearAvatar ? '' : (avatarAsset ?? this.avatarAsset),
+      avatarBytes: clearAvatar ? null : (avatarBytes ?? this.avatarBytes),
       memberSince: memberSince,
       preferredCurrency: preferredCurrency ?? this.preferredCurrency,
       pushNotifications: pushNotifications ?? this.pushNotifications,

@@ -6,6 +6,10 @@ import 'app/routes/app_pages.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Cap decoded image memory on low-RAM devices so large catalog/camera
+  // bitmaps do not trigger Android LMKD kills when switching activities.
+  PaintingBinding.instance.imageCache.maximumSize = 60;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 24 * 1024 * 1024;
   runApp(const VaunhkApp());
 }
 

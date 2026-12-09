@@ -21,11 +21,14 @@ class MainShellBinding extends Bindings {
     Get.lazyPut<VaunhkSearchController>(
       () => VaunhkSearchController(Get.find<CatalogRepository>()),
     );
-    Get.lazyPut<AccountController>(
-      () => AccountController(
-        Get.find<UserRepository>(),
-        Get.find<AuthRepository>(),
-      ),
-    );
+    if (!Get.isRegistered<AccountController>()) {
+      Get.put<AccountController>(
+        AccountController(
+          Get.find<UserRepository>(),
+          Get.find<AuthRepository>(),
+        ),
+        permanent: true,
+      );
+    }
   }
 }

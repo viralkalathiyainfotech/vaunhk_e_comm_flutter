@@ -31,6 +31,7 @@ abstract final class AppIcons {
   static const String moreMenu = '$_base/34bd0.svg';
   static const String editPen = '$_base/c80e1.svg';
   static const String securityShield = '$_base/91db5.svg';
+  static const String uploadCloud = '$_base/d9ae6.svg';
   static const String card = '$_base/15f7b.svg';
   static const String circleCheck = '$_base/1768c.svg';
   static const String ruler = '$_base/01173.svg';

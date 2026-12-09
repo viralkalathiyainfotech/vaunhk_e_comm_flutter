@@ -28,7 +28,7 @@ abstract final class Routes {
 
   static const String myAccount = '/my-account';
   static const String editAccount = '/edit-account';
-  static const String changeEmail = '/change-email';
+  static const String cameraCapture = '/camera-capture';
 
   static const String orders = '/orders';
   static const String orderDetail = '/order-detail';

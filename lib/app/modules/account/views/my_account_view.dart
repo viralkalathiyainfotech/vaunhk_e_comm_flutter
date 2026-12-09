@@ -10,6 +10,7 @@ import '../../../shared/widgets/custom_bottom_sheet.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_icon.dart';
 import '../controllers/account_controller.dart';
+import '../widgets/profile_photo_sheet.dart';
 
 /// My Account screen matching Figma `3762:41696` (`steps/111/media_0.png`) pixel-for-pixel.
 class MyAccountView extends GetView<AccountController> {
@@ -22,7 +23,11 @@ class MyAccountView extends GetView<AccountController> {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     return Scaffold(
       backgroundColor: AppColors.bgSurface,
-      appBar: CustomAppBar(title: 'Profile', showBack: showBack),
+      appBar: CustomAppBar(
+        title: 'Profile',
+        showBack: showBack,
+        backgroundColor: AppColors.bgCanvas,
+      ),
       body: ResponsiveContainer(
         child: Obx(() {
           final user = controller.user.value;
@@ -31,26 +36,19 @@ class MyAccountView extends GetView<AccountController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
+                Container(
+                  width: double.infinity,
+                  color: AppColors.bgCanvas,
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: const BoxDecoration(
-                          color: AppColors.brandPrimary,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          user.initials,
-                          style: AppTextStyles.displayH4.copyWith(
-                            color: AppColors.textOnBrand,
-                          ),
-                        ),
+                      ProfileAvatar(
+                        user: user,
+                        size: 74,
+                        isUploading: controller.isUploadingPhoto.value,
+                        onTap: () => ProfilePhotoSheet.show(controller),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +60,8 @@ class MyAccountView extends GetView<AccountController> {
                             ),
                             Text(
                               'Your Vaunhk account',
-                              style: AppTextStyles.paragraphSmall,
+                              style: AppTextStyles.paragraphSmall
+                                  .copyWith(color: AppColors.textMuted),
                             ),
                           ],
                         ),
@@ -74,86 +73,95 @@ class MyAccountView extends GetView<AccountController> {
                     ],
                   ),
                 ),
-                _sectionHeading('PERSONAL INFORMATION'),
-                _menuItem(
-                  title: 'Personal Details',
-                  onTap: () => Get.toNamed<void>(Routes.editAccount),
-                ),
-                _menuItem(
-                  title: 'Address',
-                  onTap: () => Get.toNamed<void>(Routes.addresses),
-                ),
-                _menuItem(
-                  title: 'Payment Methods',
-                  onTap: () => Get.toNamed<void>(Routes.payments),
-                ),
-                _sectionHeading('MY ACTIVITY'),
-                _menuItem(
-                  title: 'My Orders',
-                  onTap: () => Get.toNamed<void>(Routes.orders),
-                ),
-                _menuItem(
-                  title: 'My Wishlist',
-                  onTap: () => Get.toNamed<void>(Routes.wishlist),
-                ),
-                _sectionHeading('SETTINGS'),
-                _menuItem(
-                  title: 'Settings',
-                  onTap: () => Get.toNamed<void>(Routes.settings),
-                ),
-                _sectionHeading('ACCOUNT & SUPPORT'),
-                _menuItem(
-                  title: 'CONTACT US',
-                  onTap: () => Get.toNamed<void>(Routes.faq),
-                ),
-                _menuItem(
-                  title: 'FAQ',
-                  onTap: () => Get.toNamed<void>(Routes.faq),
-                ),
-                _menuItem(
-                  title: 'Privacy Policy',
-                  onTap: () => Get.toNamed<void>(
-                    Routes.legal,
-                    arguments: 'Privacy Policy',
-                  ),
-                ),
-                _menuItem(
-                  title: 'Terms & Conditions',
-                  onTap: () => Get.toNamed<void>(
-                    Routes.legal,
-                    arguments: 'Terms & Conditions',
-                  ),
-                ),
-                InkWell(
-                  onTap: _showSignOutSheet,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 20,
-                    ),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: AppColors.borderSubtle),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _sectionHeading('PERSONAL INFORMATION'),
+                      _menuItem(
+                        title: 'Personal Details',
+                        onTap: () => Get.toNamed<void>(Routes.editAccount),
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Sign Out',
-                            style: AppTextStyles.paragraphDefault.copyWith(
-                              color: AppColors.stateError,
-                              fontWeight: FontWeight.w500,
+                      _menuItem(
+                        title: 'Address',
+                        onTap: () => Get.toNamed<void>(Routes.addresses),
+                      ),
+                      _menuItem(
+                        title: 'Payment Methods',
+                        onTap: () => Get.toNamed<void>(Routes.payments),
+                      ),
+                      _sectionHeading('MY ACTIVITY'),
+                      _menuItem(
+                        title: 'My Orders',
+                        onTap: () => Get.toNamed<void>(Routes.orders),
+                      ),
+                      _menuItem(
+                        title: 'My Wishlist',
+                        onTap: () => Get.toNamed<void>(Routes.wishlist),
+                      ),
+                      _sectionHeading('SETTINGS'),
+                      _menuItem(
+                        title: 'Settings',
+                        onTap: () => Get.toNamed<void>(Routes.settings),
+                      ),
+                      _sectionHeading('ACCOUNT & SUPPORT'),
+                      _menuItem(
+                        title: 'CONTACT US',
+                        onTap: () => Get.toNamed<void>(Routes.faq),
+                      ),
+                      _menuItem(
+                        title: 'FAQ',
+                        onTap: () => Get.toNamed<void>(Routes.faq),
+                      ),
+                      _menuItem(
+                        title: 'Privacy Policy',
+                        onTap: () => Get.toNamed<void>(
+                          Routes.legal,
+                          arguments: 'Privacy Policy',
+                        ),
+                      ),
+                      _menuItem(
+                        title: 'Terms & Conditions',
+                        onTap: () => Get.toNamed<void>(
+                          Routes.legal,
+                          arguments: 'Terms & Conditions',
+                        ),
+                      ),
+                      InkWell(
+                        onTap: _showSignOutSheet,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 20,
+                          ),
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              top: BorderSide(color: AppColors.borderSubtle),
+                              bottom: BorderSide(color: AppColors.borderSubtle),
                             ),
                           ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Sign Out',
+                                  style: AppTextStyles.paragraphDefault.copyWith(
+                                    color: AppColors.stateError,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              const CustomIcon(
+                                AppIcons.chevronRight,
+                                size: 20,
+                                color: AppColors.stateError,
+                              ),
+                            ],
+                          ),
                         ),
-                        const CustomIcon(
-                          AppIcons.chevronRight,
-                          size: 20,
-                          color: AppColors.stateError,
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -167,8 +175,8 @@ class MyAccountView extends GetView<AccountController> {
   Widget _sectionHeading(String text) {
     return Container(
       width: double.infinity,
-      color: AppColors.bgCanvas,
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+      color: AppColors.bgSurface,
+      padding: const EdgeInsets.fromLTRB(0, 18, 0, 12),
       child: Text(
         text,
         style: AppTextStyles.paragraphSmallMedium.copyWith(

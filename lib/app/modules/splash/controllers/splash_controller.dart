@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_images.dart';
 import '../../../routes/app_routes.dart';
+import '../../account/controllers/account_controller.dart';
+import '../../main_shell/controllers/main_shell_controller.dart';
 
 class OnboardingSlide {
   const OnboardingSlide({
@@ -48,6 +50,23 @@ class SplashController extends GetxController {
       if (Get.currentRoute == Routes.splash) {
         Get.offNamed<void>(Routes.onboarding);
       }
+    });
+    _checkLostCameraPhoto();
+  }
+
+  Future<void> _checkLostCameraPhoto() async {
+    if (!Get.isRegistered<AccountController>()) return;
+    final recovered =
+        await Get.find<AccountController>().recoverLostCameraImage();
+    if (isClosed || !recovered) return;
+    _splashTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (isClosed || Get.currentRoute != Routes.splash) return;
+      await Get.offNamed<void>(Routes.mainShell);
+      if (Get.isRegistered<MainShellController>()) {
+        Get.find<MainShellController>().switchTab(4);
+      }
+      await Get.toNamed<void>(Routes.editAccount);
     });
   }
 

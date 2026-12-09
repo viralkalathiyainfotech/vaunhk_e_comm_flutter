@@ -24,12 +24,18 @@ class CustomImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 2.5);
+    final int resolvedCacheWidth = (width != null && width!.isFinite && width! > 0)
+        ? (width! * dpr).round().clamp(64, 1080)
+        : 720;
+
     Widget image = Image.asset(
       assetPath,
       width: width,
       height: height,
       fit: fit,
       alignment: alignment,
+      cacheWidth: resolvedCacheWidth,
       errorBuilder: (context, error, stackTrace) {
         return Container(
           width: width,
